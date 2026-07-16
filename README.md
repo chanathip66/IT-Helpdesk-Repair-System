@@ -3,7 +3,7 @@
 
 ระบบจัดการคำขอซ่อมอุปกรณ์สำนักงาน สำหรับพนักงานแจ้งปัญหา ช่างติดตามงาน และผู้บริหารดูภาพรวม — ทั้งหมดในหน้าเดียว ไม่ต้องติดตั้งเพิ่ม
 
-![Submit Form](https://github.com/user-attachments/assets/8b2e0836-1d55-4cc6-b292-2c69b128a84c)
+![Submit Form](https://github.com/user-attachments/assets/40ebe9b8-e7ae-4258-b7c2-d2eb2d8c82f5)
 
 ---
 
