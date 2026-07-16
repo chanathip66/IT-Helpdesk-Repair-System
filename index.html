@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบแจ้งซ่อมอุปกรณ์สำนักงาน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { sans: ['Sarabun','system-ui','sans-serif'] },
+        colors: { brand: '#1A1A1A', surface: '#FFFFFF', page: '#EDECE8' }
+      }}
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#F8F9FA;--bg-card:#FFFFFF;--border:#E5E7EB;--text:#1A1A1A;--muted:#6B7280;--accent:#1A1A1A}
+    .dark{--bg:#0F0F0F;--bg-card:#1A1A1A;--border:#2A2A2A;--text:#F9FAFB;--muted:#888580;--accent:#F9FAFB}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+    body{background:var(--bg);color:var(--text)}
+    .tab-content{display:none}.tab-content.active{display:block}
+    /* Nav tabs */
+    .nav-tab{position:relative;padding-bottom:4px;color:var(--muted)}
+    .nav-tab:hover{color:var(--text)}
+    .nav-tab.active{color:var(--text)}
+    .nav-tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1.5px;background:var(--text);border-radius:9999px}
+    .mobile-tab{color:var(--muted)}.mobile-tab.active{color:var(--text)}
+    /* Timeline */
+    .tl-line{width:2px;height:28px;margin:0 auto;background:var(--border)}
+    .tl-line.done{background:var(--text)}
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-thumb{background:#C5C3BC;border-radius:9999px}
+    .dark ::-webkit-scrollbar-thumb{background:#3A3A3A}
+    /* Card */
+    .card{background:var(--bg-card);border-radius:1rem;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07);border-color:#C5C3BC}
+    .dark .card:hover{box-shadow:0 6px 20px rgba(0,0,0,.3);border-color:#3A3A3A}
+    /* Input */
+    .inp{width:100%;border:1.5px solid var(--border);border-radius:.75rem;padding:.6rem .9rem;background:var(--bg-card);color:var(--text);font-size:.9rem;font-family:inherit}
+    .inp:focus{outline:none;border-color:var(--text);box-shadow:0 0 0 3px rgba(26,26,26,.06)}
+    .dark .inp:focus{box-shadow:0 0 0 3px rgba(237,236,232,.08)}
+    /* Buttons */
+    .btn-primary{background:var(--text);color:var(--bg);border-radius:.75rem;padding:.6rem 1.4rem;font-weight:600;font-size:.9rem;cursor:pointer;border:none;font-family:inherit}
+    .btn-primary:hover{background:#333;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+    .btn-primary:active{transform:translateY(0)}
+    .dark .btn-primary{background:var(--accent);color:#0F0F0F}
+    .dark .btn-primary:hover{background:#FFFFFF}
+    .btn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:.75rem;padding:.55rem 1.2rem;font-weight:500;font-size:.875rem;cursor:pointer;color:var(--text);font-family:inherit}
+    .btn-ghost:hover{background:var(--bg);border-color:var(--text)}
+    .dark .btn-ghost:hover{background:#1A1A1A;border-color:var(--accent)}
+    /* Badge */
+    .badge{display:inline-flex;align-items:center;padding:.2rem .7rem;border-radius:.375rem;font-size:.72rem;font-weight:600;letter-spacing:.03em}
+    /* Skeleton */
+    .skeleton{border-radius:.5rem;background:linear-gradient(90deg,#E8E7E2 25%,#D8D7D2 50%,#E8E7E2 75%);background-size:200% 100%;animation:shimmer 1.6s ease-in-out infinite}
+    .dark .skeleton{background:linear-gradient(90deg,#1e1e1e 25%,#2a2a2a 50%,#1e1e1e 75%);background-size:200% 100%}
+    /* ── Animations & Micro-interactions ── */
+    .tab-content.active{display:block;animation:fadeUp .3s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .card{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+    .card:hover{transform:translateY(-1px)}
+    .btn-primary{transition:background .2s,transform .15s,box-shadow .2s}
+    .btn-ghost{transition:background .15s,border-color .15s,color .15s}
+    /* Input focus lift */
+    .inp{transition:border-color .15s,box-shadow .15s,transform .15s}
+    .inp:focus{transform:scale(1.005)}
+    /* Urgency option selected state */
+    input[name="urgency"]:checked+span{font-weight:700}
+    .urgency-opt:has(input:checked){border-color:var(--text)!important;background:var(--bg)!important}
+    /* Step list hover */
+    .step-li{transition:transform .15s,color .15s}
+    .step-li:hover{transform:translateX(3px);color:var(--text)!important}
+    /* Skeleton shimmer already defined above */
+    .text-gray-900,.text-gray-800,.text-gray-700{color:var(--text)!important}
+    .text-gray-500,.text-gray-400,.text-gray-300{color:var(--muted)!important}
+    .text-gray-600{color:var(--muted)!important}
+    .dark\:text-white,.dark\:text-gray-100,.dark\:text-gray-200,.dark\:text-gray-300{color:var(--text)!important}
+    .dark\:text-gray-400,.dark\:text-gray-500{color:var(--muted)!important}
+    .bg-slate-50,.bg-gray-50{background:var(--bg)!important}
+    .bg-slate-100,.bg-gray-100{background:var(--bg)!important}
+    .bg-slate-800,.dark\:bg-slate-800{background:var(--bg-card)!important}
+    .bg-slate-800\/60,.bg-slate-800\/40{background:rgba(26,26,26,.5)!important}
+    .dark\:bg-slate-800,.dark\:bg-slate-800\/40,.dark\:bg-slate-800\/60{background:rgba(26,26,26,.5)!important}
+    .border-gray-100,.border-gray-200{border-color:var(--border)!important}
+    .dark\:border-slate-800,.dark\:border-slate-700{border-color:var(--border)!important}
+    .divide-gray-100{border-color:var(--border)!important}
+    .dark\:divide-slate-800{border-color:var(--border)!important}
+    /* Urgency radio options */
+    .urgency-opt{border-color:var(--border)!important}
+    .urgency-opt:hover{border-color:var(--text)!important;background:var(--bg)!important}
+    /* Section headings */
+    h1.text-xl,h1.text-2xl{color:var(--text)!important}
+    /* Step number circles */
+    .bg-indigo-100.dark\:bg-indigo-900{background:var(--bg)!important;border:1px solid var(--border)!important}
+    /* Admin table header */
+    .bg-slate-50.dark\:bg-slate-800\/60{background:rgba(237,236,232,.6)!important}
+    .dark .bg-slate-50.dark\:bg-slate-800\/60{background:rgba(26,26,26,.6)!important}
+    /* Ticket ID font color in table */
+    .font-mono.text-indigo-600,.dark\:text-indigo-400{color:var(--muted)!important;font-weight:600}
+    /* Timeline done node */
+    .bg-indigo-600.dark\:bg-indigo-500{background:var(--text)!important}
+    /* Track result search */
+    .text-indigo-500{color:var(--muted)!important}
+  </style>
+</head>
+<body class="font-sans min-h-screen pb-20 md:pb-0" style="background:var(--bg);color:var(--text)">
+
+<!-- ═══ NAVBAR ═══ -->
+<header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background:rgba(248,249,250,.9);border-color:var(--border)">
+  <div class="max-w-6xl mx-auto px-5 flex items-center justify-between h-14">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--text)">
+        <svg class="w-4 h-4" fill="none" stroke="white" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </div>
+      <div>
+        <p class="text-sm font-bold leading-tight" style="color:var(--text)">ระบบแจ้งซ่อม</p>
+        <p class="text-xs leading-tight" style="color:var(--muted)">อุปกรณ์สำนักงานในองค์กร</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex items-center gap-0.5 h-full">
+      <button onclick="switchTab('submit')" id="nav-submit" class="nav-tab active px-4 h-full text-sm font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>แจ้งซ่อม</button>
+      <button onclick="switchTab('track')" id="nav-track" class="nav-tab px-4 h-full text-sm font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>ติดตามสถานะ</button>
+      <button onclick="switchTab('admin')" id="nav-admin" class="nav-tab px-4 h-full text-sm font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>จัดการคำขอ</button>
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab px-4 h-full text-sm font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>แดชบอร์ด</button>
+    </nav>
+  </div>
+</header>
+<!-- ═══ MOBILE BOTTOM NAV ═══ -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 flex border-t" style="background:var(--bg-card);border-color:var(--border)">
+  <button onclick="switchTab('submit')" id="mob-submit" class="mobile-tab active flex-1 flex flex-col items-center py-2.5 gap-0.5 text-xs font-medium" style="color:var(--muted)">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>แจ้งซ่อม</button>
+  <button onclick="switchTab('track')" id="mob-track" class="mobile-tab flex-1 flex flex-col items-center py-2.5 gap-0.5 text-xs font-medium" style="color:var(--muted)">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>ติดตาม</button>
+  <button onclick="switchTab('admin')" id="mob-admin" class="mobile-tab flex-1 flex flex-col items-center py-2.5 gap-0.5 text-xs font-medium" style="color:var(--muted)">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>จัดการ</button>
+  <button onclick="switchTab('dashboard')" id="mob-dashboard" class="mobile-tab flex-1 flex flex-col items-center py-2.5 gap-0.5 text-xs font-medium" style="color:var(--muted)">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>แดชบอร์ด</button>
+</nav>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main class="max-w-6xl mx-auto px-4 py-6">
+
+<!-- ══════════════════════════════════════
+     TAB 1 : แจ้งซ่อมอุปกรณ์
+══════════════════════════════════════ -->
+<section id="tab-submit" class="tab-content active">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-gray-900 dark:text-white">🔧 แจ้งซ่อมอุปกรณ์</h1>
+    <p class="text-sm text-gray-400 mt-0.5">กรอกข้อมูลให้ครบถ้วน ระบบจะออก Ticket ID ให้อัตโนมัติ</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6">
+    <!-- Form Card -->
+    <div class="md:col-span-2 card p-6">
+      <form id="submitForm" onsubmit="handleSubmit(event)" novalidate>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">ชื่อผู้แจ้ง <span class="text-red-400">*</span></label>
+            <input id="f_name" type="text" class="inp" placeholder="ชื่อ-นามสกุล" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">อีเมล <span class="text-red-400">*</span></label>
+            <input id="f_email" type="email" class="inp" placeholder="email@company.com" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">แผนก <span class="text-red-400">*</span></label>
+            <input id="f_dept" type="text" class="inp" placeholder="เช่น ฝ่าย IT, ฝ่ายบัญชี" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">ประเภทอุปกรณ์ <span class="text-red-400">*</span></label>
+            <input id="f_equip" type="text" class="inp" placeholder="เช่น คอมพิวเตอร์, เครื่องพิมพ์" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">รายละเอียดปัญหา <span class="text-red-400">*</span></label>
+            <textarea id="f_detail" class="inp resize-none" rows="3" placeholder="อธิบายอาการที่พบ เช่น เปิดไม่ติด หน้าจอดับ ฯลฯ" required></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">ระดับความเร่งด่วน <span class="text-red-400">*</span></label>
+            <div id="urgencyGroup" class="flex flex-wrap gap-2">
+              <label class="urgency-opt flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition-all">
+                <input type="radio" name="urgency" value="ปกติ" class="accent-indigo-600" /> <span class="text-sm font-medium">🟢 ปกติ</span></label>
+              <label class="urgency-opt flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 dark:border-slate-700 cursor-pointer hover:border-yellow-400 transition-all">
+                <input type="radio" name="urgency" value="ด่วน" class="accent-yellow-500" /> <span class="text-sm font-medium">🟡 ด่วน</span></label>
+              <label class="urgency-opt flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 dark:border-slate-700 cursor-pointer hover:border-red-400 transition-all">
+                <input type="radio" name="urgency" value="ด่วนมาก" class="accent-red-500" /> <span class="text-sm font-medium">🔴 ด่วนมาก</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5 flex justify-end gap-3">
+          <button type="button" onclick="resetForm()" class="btn-ghost">ล้างข้อมูล</button>
+          <button type="submit" class="btn-primary flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            ส่งคำขอซ่อม</button>
+        </div>
+      </form>
+    </div>
+    <!-- Side Info -->
+    <div class="flex flex-col gap-4">
+      <div class="card p-5" style="border-left:3px solid var(--text)">
+        <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color:var(--muted)">ขั้นตอนการแจ้งซ่อม</p>
+        <ol class="text-sm space-y-2.5" style="color:var(--muted)">
+          <li class="flex gap-2.5 items-start"><span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5" style="background:var(--text);color:var(--bg-card)">1</span>กรอกข้อมูลให้ครบ</li>
+          <li class="flex gap-2.5 items-start"><span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5" style="background:var(--text);color:var(--bg-card)">2</span>รับ Ticket ID ทางอีเมล</li>
+          <li class="flex gap-2.5 items-start"><span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5" style="background:var(--text);color:var(--bg-card)">3</span>ติดตามสถานะในแท็บ "ติดตาม"</li>
+          <li class="flex gap-2.5 items-start"><span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5" style="background:var(--text);color:var(--bg-card)">4</span>รับการแจ้งเตือนเมื่อซ่อมเสร็จ</li>
+        </ol>
+      </div>
+      <div class="card p-5" style="background:var(--bg);border:1px solid var(--border)">
+        <p class="text-xs font-bold uppercase tracking-widest mb-1.5" style="color:var(--muted)">เวลาทำการ</p>
+        <p class="text-sm font-medium" style="color:var(--text)">จันทร์ – ศุกร์</p>
+        <p class="text-lg font-bold" style="color:var(--text)">08:30 – 17:00 น.</p>
+        <p class="text-xs mt-2" style="color:var(--muted)">📞 IT Helpdesk: 1234</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 2 : ติดตามสถานะการซ่อม
+══════════════════════════════════════ -->
+<section id="tab-track" class="tab-content">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-gray-900 dark:text-white">🔍 ติดตามสถานะการซ่อม</h1>
+    <p class="text-sm text-gray-400 mt-0.5">ค้นหาด้วย Ticket ID หรือชื่อผู้แจ้ง</p>
+  </div>
+  <div class="max-w-xl">
+    <div class="flex gap-2 mb-6">
+      <input id="trackSearch" type="text" class="inp flex-1" placeholder="เช่น REP-20260701-001 หรือ สมชาย" onkeydown="if(event.key==='Enter')doTrack()"/>
+      <button onclick="doTrack()" class="btn-primary px-5">ค้นหา</button>
+    </div>
+  </div>
+  <div id="trackResult" class="hidden max-w-2xl">
+    <div class="card p-6 mb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <p id="tr_ticket" class="text-lg font-bold text-indigo-600 dark:text-indigo-400 font-mono"></p>
+          <p id="tr_name" class="text-sm text-gray-500 dark:text-gray-400 mt-0.5"></p>
+        </div>
+        <span id="tr_badge" class="badge"></span>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-3 text-sm mb-5">
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+          <p class="text-xs text-gray-400 mb-0.5">แผนก</p>
+          <p id="tr_dept" class="font-medium text-gray-700 dark:text-gray-200"></p>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+          <p class="text-xs text-gray-400 mb-0.5">อุปกรณ์</p>
+          <p id="tr_equip" class="font-medium text-gray-700 dark:text-gray-200"></p>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+          <p class="text-xs text-gray-400 mb-0.5">ความเร่งด่วน</p>
+          <p id="tr_urgency" class="font-medium text-gray-700 dark:text-gray-200"></p>
+        </div>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 mb-5 text-sm">
+        <p class="text-xs text-gray-400 mb-1">รายละเอียดปัญหา</p>
+        <p id="tr_detail" class="text-gray-700 dark:text-gray-200"></p>
+      </div>
+      <!-- Timeline -->
+      <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ประวัติสถานะ</p>
+      <div id="tr_timeline" class="space-y-0"></div>
+      <div id="tr_note" class="hidden mt-4 p-4 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl border border-indigo-100 dark:border-indigo-800">
+        <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">📝 หมายเหตุจากช่างเทคนิค</p>
+        <p id="tr_note_text" class="text-sm text-indigo-800 dark:text-indigo-200"></p>
+      </div>
+    </div>
+  </div>
+  <div id="trackNotFound" class="hidden text-center py-16 text-gray-400">
+    <svg class="w-14 h-14 mx-auto mb-3 text-gray-200 dark:text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <p class="font-medium">ไม่พบข้อมูล</p>
+    <p class="text-sm">กรุณาตรวจสอบ Ticket ID หรือชื่อผู้แจ้ง</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 3 : Admin Management Panel
+══════════════════════════════════════ -->
+<section id="tab-admin" class="tab-content">
+  <!-- Passphrase Guard -->
+  <div id="adminGuard" class="max-w-sm mx-auto mt-10">
+    <div class="card p-8 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h2 class="text-lg font-bold mb-1 text-gray-900 dark:text-white">Admin เท่านั้น</h2>
+      <p class="text-sm text-gray-400 mb-5">กรุณาใส่รหัสผ่านเพื่อเข้าสู่ระบบจัดการ</p>
+      <input id="passInput" type="password" class="inp text-center mb-4" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')checkPass()"/>
+      <p id="passErr" class="text-xs text-red-400 mb-3 hidden">รหัสผ่านไม่ถูกต้อง</p>
+      <button onclick="checkPass()" class="btn-primary w-full">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+  <!-- Admin Panel (hidden until auth) -->
+  <div id="adminPanel" class="hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white">⚙️ จัดการคำขอซ่อม</h1>
+        <p id="adminCount" class="text-sm text-gray-400 mt-0.5"></p>
+      </div>
+      <button onclick="logoutAdmin()" class="btn-ghost text-xs flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        ออกจากระบบ</button>
+    </div>
+    <!-- Filters -->
+    <div class="card p-4 mb-4 flex flex-wrap gap-3">
+      <select id="filterStatus" onchange="renderAdminTable()" class="inp w-auto text-sm">
+        <option value="">ทุกสถานะ</option>
+        <option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>ซ่อมเสร็จ</option><option>ซ่อมไม่ได้</option>
+      </select>
+      <select id="filterDept" onchange="renderAdminTable()" class="inp w-auto text-sm">
+        <option value="">ทุกแผนก</option>
+      </select>
+      <input id="filterDate" type="date" onchange="renderAdminTable()" class="inp w-auto text-sm"/>
+      <button onclick="clearFilters()" class="btn-ghost text-sm">ล้าง Filter</button>
+    </div>
+    <!-- Table -->
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+              <th class="px-4 py-3 text-left">Ticket ID</th>
+              <th class="px-4 py-3 text-left">ผู้แจ้ง / แผนก</th>
+              <th class="px-4 py-3 text-left">อุปกรณ์</th>
+              <th class="px-4 py-3 text-left">ความเร่งด่วน</th>
+              <th class="px-4 py-3 text-left">สถานะ</th>
+              <th class="px-4 py-3 text-left">วันที่แจ้ง</th>
+              <th class="px-4 py-3 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y divide-gray-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+      <div id="adminEmpty" class="hidden py-12 text-center text-gray-400 text-sm">ไม่มีรายการที่ตรงกัน</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 4 : Dashboard
+══════════════════════════════════════ -->
+<section id="tab-dashboard" class="tab-content">
+  <!-- Header Row -->
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-xl font-bold" style="color:var(--text)">แดชบอร์ดสรุปภาพรวม</h1>
+      <p class="text-sm mt-0.5" style="color:var(--muted)">ภาพรวมสถานะการซ่อมทั้งหมดในองค์กร</p>
+    </div>
+    <div class="flex gap-2 items-center flex-wrap">
+      <select id="dashRange" onchange="renderDashboard()" class="inp w-auto text-sm">
+        <option value="all">ทั้งหมด</option>
+        <option value="month" selected>เดือนนี้</option>
+        <option value="quarter">ไตรมาสนี้</option>
+        <option value="custom">กำหนดเอง</option>
+      </select>
+      <div id="customRange" class="hidden flex gap-2">
+        <input id="dateFrom" type="date" class="inp w-auto text-sm" onchange="renderDashboard()"/>
+        <input id="dateTo" type="date" class="inp w-auto text-sm" onchange="renderDashboard()"/>
+      </div>
+      <button onclick="exportCSV()" class="btn-primary flex items-center gap-1.5 text-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Export CSV</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards — clean stat style -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+    <div class="card p-5 flex flex-col gap-1" style="border-top:3px solid var(--text)">
+      <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">ทั้งหมด</p>
+      <p id="kpi_total" class="text-4xl font-bold" style="color:var(--text)">—</p>
+      <p class="text-xs" style="color:var(--muted)">คำขอซ่อม</p>
+    </div>
+    <div class="card p-5 flex flex-col gap-1" style="border-top:3px solid #F59E0B">
+      <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">รอดำเนินการ</p>
+      <p id="kpi_pending" class="text-4xl font-bold" style="color:#D97706">—</p>
+      <p class="text-xs" style="color:var(--muted)">รายการ</p>
+    </div>
+    <div class="card p-5 flex flex-col gap-1" style="border-top:3px solid #3B82F6">
+      <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">กำลังดำเนินการ</p>
+      <p id="kpi_ongoing" class="text-4xl font-bold" style="color:#2563EB">—</p>
+      <p class="text-xs" style="color:var(--muted)">รายการ</p>
+    </div>
+    <div class="card p-5 flex flex-col gap-1" style="border-top:3px solid #10B981">
+      <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">เสร็จสิ้น</p>
+      <p id="kpi_done" class="text-4xl font-bold" style="color:#059669">—</p>
+      <p class="text-xs" style="color:var(--muted)">รายการ</p>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <p class="text-sm font-semibold" style="color:var(--text)">สถิติตามแผนก</p>
+        <span class="text-xs px-2 py-1 rounded-full" style="background:var(--bg);color:var(--muted)">Bar chart</span>
+      </div>
+      <div id="chartDept" class="flex items-end gap-3 h-40 overflow-x-auto pb-1"></div>
+    </div>
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <p class="text-sm font-semibold" style="color:var(--text)">สถิติตามประเภทอุปกรณ์</p>
+        <span class="text-xs px-2 py-1 rounded-full" style="background:var(--bg);color:var(--muted)">Bar chart</span>
+      </div>
+      <div id="chartEquip" class="flex items-end gap-3 h-40 overflow-x-auto pb-1"></div>
+    </div>
+  </div>
+</section>
+
+</main><!-- /main -->
+
+<!-- ═══ MODAL: Submit Success ═══ -->
+<div id="modalSuccess" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal('modalSuccess')"></div>
+  <div class="relative card p-8 max-w-sm w-full text-center animate-bounce-in">
+    <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center mx-auto mb-4">
+      <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-1">ส่งคำขอซ่อมสำเร็จ!</h2>
+    <p class="text-sm text-gray-400 mb-4">บันทึกข้อมูลเรียบร้อยแล้ว ระบบจะส่งอีเมลยืนยันให้คุณ</p>
+    <div class="bg-indigo-50 dark:bg-indigo-900/30 rounded-xl px-6 py-4 mb-5 inline-block w-full">
+      <p class="text-xs text-indigo-400 mb-1">Ticket ID ของคุณ</p>
+      <p id="successTicketId" class="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400"></p>
+    </div>
+    <p class="text-xs text-gray-400 mb-4">📧 อีเมลยืนยันถูกส่งไปที่ <span id="successEmail" class="text-indigo-500 font-medium"></span></p>
+    <button onclick="closeModal('modalSuccess')" class="btn-primary w-full">รับทราบ</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Update Status (Admin) ═══ -->
+<div id="modalUpdate" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal('modalUpdate')"></div>
+  <div class="relative card p-6 max-w-md w-full">
+    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-1">อัปเดตสถานะ</h2>
+    <p id="updateTicketLabel" class="text-xs text-indigo-500 font-mono mb-4"></p>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">สถานะใหม่</label>
+        <select id="updateStatus" class="inp">
+          <option>รอดำเนินการ</option>
+          <option>กำลังดำเนินการ</option>
+          <option>ซ่อมเสร็จ</option>
+          <option>ซ่อมไม่ได้</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">ผู้ดำเนินการ</label>
+        <input id="updateBy" type="text" class="inp" placeholder="ชื่อช่างเทคนิค" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">หมายเหตุ / ผลการซ่อม</label>
+        <textarea id="updateNote" class="inp resize-none" rows="3" placeholder="อธิบายสิ่งที่ดำเนินการ..."></textarea>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-5">
+      <button onclick="closeModal('modalUpdate')" class="btn-ghost flex-1">ยกเลิก</button>
+      <button onclick="saveUpdate()" class="btn-primary flex-1">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  API CONFIG
+// ═══════════════════════════════════
+const API_URL = 'https://script.google.com/macros/s/AKfycbyQwRVZ2T-_lHO5htrGy-qDD8XPRqEMvNJ2-m-C9Q2Hv0Ng2wgGTHm60F8oMi_KSF4dEw/exec';
+
+// ═══════════════════════════════════
+//  API HELPERS
+// ═══════════════════════════════════
+/** GET request → params เป็น object เช่น {action:'getRequests', status:'รอดำเนินการ'} */
+async function apiGet(params = {}) {
+  const url = new URL(API_URL);
+  Object.entries(params).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) url.searchParams.set(k, v); });
+  const res = await fetch(url.toString(), { redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+/** POST request — ส่งเป็น text/plain เพื่อหลีกเลี่ยง CORS preflight บน GAS */
+async function apiPost(body) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+// ═══════════════════════════════════
+//  SKELETON LOADER GENERATORS
+// ═══════════════════════════════════
+/** สร้าง skeleton rows สำหรับตาราง (cols คอลัมน์, n แถว) */
+function skeletonTableRows(cols, n = 5) {
+  return Array.from({length: n}, () =>
+    `<tr>${Array.from({length: cols}, (_, i) =>
+      `<td class="px-4 py-3"><div class="skeleton h-4 ${i === 0 ? 'w-32' : i === cols-1 ? 'w-16' : 'w-full'}"></div></td>`
+    ).join('')}</tr>`
+  ).join('');
+}
+
+/** สร้าง skeleton สำหรับ KPI card */
+function skeletonKPI() {
+  return `<div class="flex items-center gap-4 p-5">
+    <div class="skeleton w-12 h-12 rounded-2xl flex-shrink-0"></div>
+    <div class="flex-1 space-y-2"><div class="skeleton h-3 w-20"></div><div class="skeleton h-8 w-12"></div></div>
+  </div>`;
+}
+
+/** สร้าง skeleton สำหรับ bar chart */
+function skeletonChart(bars = 5) {
+  return Array.from({length: bars}, (_, i) =>
+    `<div class="flex flex-col items-center gap-1 flex-1 min-w-[40px]">
+       <div class="skeleton w-full rounded-t-lg" style="height:${30 + (i % 3) * 25}px"></div>
+       <div class="skeleton h-3 w-10 mt-1"></div>
+     </div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════
+//  STATUS / URGENCY MAPS
+// ═══════════════════════════════════
+const statusColors = {
+  'รอดำเนินการ'   :'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
+  'กำลังดำเนินการ':'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
+  'ซ่อมเสร็จ'    :'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400',
+  'ซ่อมไม่ได้'   :'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
+};
+const statusIcons   = {'รอดำเนินการ':'⏳','กำลังดำเนินการ':'🔄','ซ่อมเสร็จ':'✅','ซ่อมไม่ได้':'❌'};
+const urgencyIcons  = {'ปกติ':'🟢','ด่วน':'🟡','ด่วนมาก':'🔴'};
+
+// ─── Legacy arrays below are dead code (not used by any function) ───
+let _cachedRequests = []; // cache สำหรับ admin table + CSV export
+const _LEGACY_REQ = [
+  {TicketID:"REP-20260701-001",Timestamp:"2026-07-01 09:15",SubmitterName:"สมชาย ใจดี",Department:"ฝ่าย IT",Email:"somchai@company.com",EquipmentType:"คอมพิวเตอร์",ProblemDetail:"เปิดเครื่องไม่ติด ไฟสัญญาณดับ",Urgency:"ด่วนมาก",Status:"ซ่อมเสร็จ",TechnicianNote:"เปลี่ยน Power Supply แล้ว",UpdatedAt:"2026-07-03 14:00",UpdatedBy:"ช่างวิชัย"},
+  {TicketID:"REP-20260703-002",Timestamp:"2026-07-03 10:30",SubmitterName:"วิภา รัตนา",Department:"ฝ่ายบัญชี",Email:"vipa@company.com",EquipmentType:"เครื่องพิมพ์",ProblemDetail:"พิมพ์แล้วสีซีด กระดาษติดบ่อย",Urgency:"ด่วน",Status:"กำลังดำเนินการ",TechnicianNote:"สั่งหมึกอยู่",UpdatedAt:"2026-07-05 11:00",UpdatedBy:"ช่างสมพร"},
+  {TicketID:"REP-20260705-003",Timestamp:"2026-07-05 14:00",SubmitterName:"ธนากร มีสุข",Department:"ฝ่าย HR",Email:"tanakorn@company.com",EquipmentType:"โทรศัพท์ IP",ProblemDetail:"โทรออกไม่ได้ เสียงดัง",Urgency:"ปกติ",Status:"รอดำเนินการ",TechnicianNote:"",UpdatedAt:"2026-07-05 14:00",UpdatedBy:""},
+  {TicketID:"REP-20260708-004",Timestamp:"2026-07-08 08:45",SubmitterName:"นภา จันทร์ดี",Department:"ฝ่ายขาย",Email:"napa@company.com",EquipmentType:"แอร์",ProblemDetail:"แอร์ไม่เย็น มีเสียงดัง",Urgency:"ด่วนมาก",Status:"รอดำเนินการ",TechnicianNote:"",UpdatedAt:"2026-07-08 08:45",UpdatedBy:""},
+  {TicketID:"REP-20260709-005",Timestamp:"2026-07-09 13:20",SubmitterName:"ปิยะ สุขสม",Department:"ฝ่าย IT",Email:"piya@company.com",EquipmentType:"จอมอนิเตอร์",ProblemDetail:"จอกะพริบ มีเส้นบนจอ",Urgency:"ด่วน",Status:"ซ่อมเสร็จ",TechnicianNote:"เปลี่ยนสาย HDMI แล้ว",UpdatedAt:"2026-07-10 09:00",UpdatedBy:"ช่างวิชัย"},
+  {TicketID:"REP-20260710-006",Timestamp:"2026-07-10 10:00",SubmitterName:"มนัส วงษ์สุข",Department:"ฝ่ายบัญชี",Email:"manas@company.com",EquipmentType:"คอมพิวเตอร์",ProblemDetail:"ระบบช้ามาก ค้างบ่อย",Urgency:"ปกติ",Status:"กำลังดำเนินการ",TechnicianNote:"ติดตั้ง SSD อยู่",UpdatedAt:"2026-07-11 14:00",UpdatedBy:"ช่างสมพร"},
+  {TicketID:"REP-20260711-007",Timestamp:"2026-07-11 11:30",SubmitterName:"สุดา พงษ์ไพร",Department:"ฝ่าย HR",Email:"suda@company.com",EquipmentType:"เครื่องสแกน",ProblemDetail:"สแกนไม่ได้ ขึ้น error",Urgency:"ปกติ",Status:"ซ่อมไม่ได้",TechnicianNote:"อุปกรณ์เสียหนักเกิน ต้องเปลี่ยนใหม่",UpdatedAt:"2026-07-12 15:00",UpdatedBy:"ช่างวิชัย"},
+  {TicketID:"REP-20260714-008",Timestamp:"2026-07-14 09:00",SubmitterName:"กมล หวังดี",Department:"ฝ่ายขาย",Email:"kamol@company.com",EquipmentType:"โปรเจกเตอร์",ProblemDetail:"ภาพไม่ชัด สีผิดเพี้ยน",Urgency:"ด่วน",Status:"รอดำเนินการ",TechnicianNote:"",UpdatedAt:"2026-07-14 09:00",UpdatedBy:""},
+];
+
+const mockStatusLog = [
+  {LogID:"LOG-001",TicketID:"REP-20260701-001",OldStatus:"",NewStatus:"รอดำเนินการ",ChangedAt:"2026-07-01 09:15",ChangedBy:"ระบบ",Remark:"สร้างคำขอใหม่"},
+  {LogID:"LOG-002",TicketID:"REP-20260701-001",OldStatus:"รอดำเนินการ",NewStatus:"กำลังดำเนินการ",ChangedAt:"2026-07-02 10:00",ChangedBy:"ช่างวิชัย",Remark:"รับงานแล้ว"},
+  {LogID:"LOG-003",TicketID:"REP-20260701-001",OldStatus:"กำลังดำเนินการ",NewStatus:"ซ่อมเสร็จ",ChangedAt:"2026-07-03 14:00",ChangedBy:"ช่างวิชัย",Remark:"เปลี่ยน PSU แล้ว"},
+  {LogID:"LOG-004",TicketID:"REP-20260703-002",OldStatus:"",NewStatus:"รอดำเนินการ",ChangedAt:"2026-07-03 10:30",ChangedBy:"ระบบ",Remark:"สร้างคำขอใหม่"},
+  {LogID:"LOG-005",TicketID:"REP-20260703-002",OldStatus:"รอดำเนินการ",NewStatus:"กำลังดำเนินการ",ChangedAt:"2026-07-05 11:00",ChangedBy:"ช่างสมพร",Remark:"สั่งหมึกอยู่"},
+  {LogID:"LOG-006",TicketID:"REP-20260709-005",OldStatus:"",NewStatus:"รอดำเนินการ",ChangedAt:"2026-07-09 13:20",ChangedBy:"ระบบ",Remark:"สร้างคำขอใหม่"},
+  {LogID:"LOG-007",TicketID:"REP-20260709-005",OldStatus:"รอดำเนินการ",NewStatus:"ซ่อมเสร็จ",ChangedAt:"2026-07-10 09:00",ChangedBy:"ช่างวิชัย",Remark:"เปลี่ยนสาย HDMI"},
+];
+
+const mockConfig = [
+  {Category:"Department",Value:"ฝ่าย IT",SortOrder:1,IsActive:true},
+  {Category:"Department",Value:"ฝ่ายบัญชี",SortOrder:2,IsActive:true},
+  {Category:"Department",Value:"ฝ่าย HR",SortOrder:3,IsActive:true},
+  {Category:"Department",Value:"ฝ่ายขาย",SortOrder:4,IsActive:true},
+  {Category:"Department",Value:"ฝ่ายการตลาด",SortOrder:5,IsActive:true},
+  {Category:"EquipmentType",Value:"คอมพิวเตอร์",SortOrder:1,IsActive:true},
+  {Category:"EquipmentType",Value:"โน้ตบุ๊ก",SortOrder:2,IsActive:true},
+  {Category:"EquipmentType",Value:"เครื่องพิมพ์",SortOrder:3,IsActive:true},
+  {Category:"EquipmentType",Value:"จอมอนิเตอร์",SortOrder:4,IsActive:true},
+  {Category:"EquipmentType",Value:"แอร์",SortOrder:5,IsActive:true},
+  {Category:"EquipmentType",Value:"โทรศัพท์ IP",SortOrder:6,IsActive:true},
+  {Category:"EquipmentType",Value:"เครื่องสแกน",SortOrder:7,IsActive:true},
+  {Category:"EquipmentType",Value:"โปรเจกเตอร์",SortOrder:8,IsActive:true},
+];
+
+// ═══════════════════════════════════
+//  DARK MODE + TABS
+// ═══════════════════════════════════
+function toggleDark(){
+  const html=document.documentElement;
+  const isDark=html.classList.toggle('dark');
+  localStorage.setItem('theme',isDark?'dark':'light');
+  document.getElementById('iconMoon').classList.toggle('hidden',isDark);
+  document.getElementById('iconSun').classList.toggle('hidden',!isDark);
+}
+function initTheme(){
+  // Default: light เสมอ ยกเว้นผู้ใช้กดสลับเองแล้วเคย save ไว้
+  if(localStorage.getItem('theme') === 'dark'){
+    document.documentElement.classList.add('dark');
+    document.getElementById('iconMoon').classList.add('hidden');
+    document.getElementById('iconSun').classList.remove('hidden');
+  }
+}
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  ['submit','track','admin','dashboard'].forEach(t=>{
+    const n=document.getElementById('nav-'+t);
+    const m=document.getElementById('mob-'+t);
+    if(n)n.classList.toggle('active',t===name);
+    if(m)m.classList.toggle('active',t===name);
+  });
+  if(name==='dashboard')renderDashboard();
+  if(name==='admin')renderAdminTable();
+}
+
+// ═══════════════════════════════════
+//  INIT DROPDOWNS (from API)
+// ═══════════════════════════════════
+async function initDropdowns(){
+  // f_dept และ f_equip เป็น text input แล้ว — ผู้ใช้กรอกเองได้
+  // ดึง Config จาก API เฉพาะเพื่อ populate filterDept ใน Admin panel (optional)
+  try {
+    const resp = await apiGet({ action: 'getConfig' });
+    const depts = (resp.data && resp.data.grouped && resp.data.grouped['Department']) || [];
+    const fDept = document.getElementById('filterDept');
+    if(fDept && depts.length){
+      fDept.innerHTML = '<option value="">ทุกแผนก</option>';
+      depts.forEach(v => { fDept.innerHTML += `<option>${v}</option>`; });
+    }
+  } catch(err) {
+    // ไม่มีผลต่อฟอร์มหลัก เพราะเป็น text input แล้ว
+    console.warn('Config load skipped:', err.message);
+  }
+}
+
+// ═══════════════════════════════════
+//  FEATURE 1 : SUBMIT (async → POST API)
+// ═══════════════════════════════════
+async function handleSubmit(e){
+  e.preventDefault();
+  const name    = document.getElementById('f_name').value.trim();
+  const email   = document.getElementById('f_email').value.trim();
+  const dept    = document.getElementById('f_dept').value;
+  const equip   = document.getElementById('f_equip').value;
+  const detail  = document.getElementById('f_detail').value.trim();
+  const urgency = document.querySelector('input[name="urgency"]:checked');
+  if(!name||!email||!dept||!equip||!detail||!urgency){
+    alert('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return;
+  }
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังส่ง...';
+  try {
+    const resp = await apiPost({ action:'submitRequest', submitterName:name, department:dept,
+      email, equipmentType:equip, problemDetail:detail, urgency:urgency.value });
+    if(resp.status === 201 || resp.status === 200){
+      document.getElementById('successTicketId').textContent = resp.data.ticketId;
+      document.getElementById('successEmail').textContent    = email;
+      document.getElementById('modalSuccess').classList.remove('hidden');
+      resetForm();
+    } else { alert('เกิดข้อผิดพลาด: ' + (resp.error || 'ไม่ทราบสาเหตุ')); }
+  } catch(err) {
+    alert('ไม่สามารถเชื่อมต่อ API ได้: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> ส่งคำขอซ่อม';
+  }
+}
+function resetForm(){document.getElementById('submitForm').reset();}
+
+// ═══════════════════════════════════
+//  FEATURE 2 : TRACK STATUS
+// ═══════════════════════════════════
+// ═══════════════════════════════════
+//  FEATURE 2 : TRACK STATUS (async → GET API + skeleton)
+// ═══════════════════════════════════
+async function doTrack(){
+  const q = document.getElementById('trackSearch').value.trim();
+  if(!q) return;
+  const resEl = document.getElementById('trackResult');
+  const nfEl  = document.getElementById('trackNotFound');
+  // Show skeleton while loading
+  resEl.classList.remove('hidden'); nfEl.classList.add('hidden');
+  resEl.innerHTML = `<div class="card p-6 space-y-3">
+    <div class="skeleton h-6 w-48"></div><div class="skeleton h-4 w-64"></div>
+    <div class="grid sm:grid-cols-3 gap-3">${[1,2,3].map(()=>`<div class="skeleton h-14 rounded-xl"></div>`).join('')}</div>
+    <div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-32 rounded-xl mt-2"></div></div>`;
+  try {
+    // Try exact TicketID first, then name search
+    const isTicket = /^REP-/i.test(q);
+    let found = null;
+    if(isTicket){
+      const r = await apiGet({ action:'getRequestById', ticketId: q.toUpperCase() });
+      if(r.status === 200) found = r.data;
+    } else {
+      const r = await apiGet({ action:'getRequests' });
+      if(r.status === 200) found = r.data.find(x => x.SubmitterName.toLowerCase().includes(q.toLowerCase()));
+    }
+    if(!found){ resEl.classList.add('hidden'); nfEl.classList.remove('hidden'); return; }
+    nfEl.classList.add('hidden');
+    // Fetch status log
+    const logResp = await apiGet({ action:'getStatusLog', ticketId: found.TicketID });
+    const logs = (logResp.status === 200 ? logResp.data : []).sort((a,b)=>a.ChangedAt.localeCompare(b.ChangedAt));
+    renderTrackResult(found, logs);
+  } catch(err) {
+    resEl.innerHTML = `<div class="card p-6 text-center text-red-400">เกิดข้อผิดพลาด: ${err.message}</div>`;
+  }
+}
+function renderTrackResult(found, logs){
+  const resEl = document.getElementById('trackResult');
+  const tlHTML = logs.map((log,i)=>{
+    const isLast = i === logs.length-1;
+    return `<div class="flex gap-3">
+      <div class="flex flex-col items-center">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm ${isLast?'bg-indigo-600 dark:bg-indigo-500 text-white shadow-md':'bg-gray-100 dark:bg-slate-800 text-gray-400'}">${statusIcons[log.NewStatus]||'•'}</div>
+        ${!isLast?`<div class="tl-line done flex-1 my-1"></div>`:''}
+      </div>
+      <div class="pb-4 pt-1 flex-1">
+        <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">${log.NewStatus}</p>
+        <p class="text-xs text-gray-400">${log.ChangedAt} · โดย ${log.ChangedBy}</p>
+        ${log.Remark?`<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${log.Remark}</p>`:''}
+      </div></div>`;
+  }).join('');
+  resEl.innerHTML = `<div class="card p-6 mb-4">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <div><p class="text-lg font-bold text-indigo-600 dark:text-indigo-400 font-mono">${found.TicketID}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">👤 ${found.SubmitterName} · 📅 ${found.Timestamp}</p></div>
+      <span class="badge ${statusColors[found.Status]||'bg-gray-100 text-gray-600'}">${statusIcons[found.Status]||''} ${found.Status}</span>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3 text-sm mb-5">
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3"><p class="text-xs text-gray-400 mb-0.5">แผนก</p><p class="font-medium text-gray-700 dark:text-gray-200">${found.Department}</p></div>
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3"><p class="text-xs text-gray-400 mb-0.5">อุปกรณ์</p><p class="font-medium text-gray-700 dark:text-gray-200">${found.EquipmentType}</p></div>
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3"><p class="text-xs text-gray-400 mb-0.5">ความเร่งด่วน</p><p class="font-medium text-gray-700 dark:text-gray-200">${urgencyIcons[found.Urgency]||''} ${found.Urgency}</p></div>
+    </div>
+    <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 mb-5 text-sm"><p class="text-xs text-gray-400 mb-1">รายละเอียดปัญหา</p><p class="text-gray-700 dark:text-gray-200">${found.ProblemDetail}</p></div>
+    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ประวัติสถานะ</p>
+    <div>${tlHTML || '<p class="text-sm text-gray-400">ยังไม่มีประวัติ</p>'}</div>
+    ${found.TechnicianNote ? `<div class="mt-4 p-4 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl border border-indigo-100 dark:border-indigo-800"><p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">📝 หมายเหตุจากช่างเทคนิค</p><p class="text-sm text-indigo-800 dark:text-indigo-200">${found.TechnicianNote}</p></div>` : ''}
+  </div>`;
+}
+
+// ═══════════════════════════════════
+//  FEATURE 3 : ADMIN PANEL
+// ═══════════════════════════════════
+const ADMIN_PASS='dtiadminsau';
+let currentEditTicket=null;
+function checkPass(){
+  const v=document.getElementById('passInput').value;
+  if(v===ADMIN_PASS){
+    document.getElementById('adminGuard').classList.add('hidden');
+    document.getElementById('adminPanel').classList.remove('hidden');
+    renderAdminTable();
+  } else {
+    document.getElementById('passErr').classList.remove('hidden');
+    document.getElementById('passInput').value='';
+  }
+}
+function logoutAdmin(){
+  document.getElementById('adminPanel').classList.add('hidden');
+  document.getElementById('adminGuard').classList.remove('hidden');
+  document.getElementById('passInput').value='';
+  document.getElementById('passErr').classList.add('hidden');
+}
+function clearFilters(){
+  document.getElementById('filterStatus').value='';
+  document.getElementById('filterDept').value='';
+  document.getElementById('filterDate').value='';
+  renderAdminTable();
+}
+
+async function renderAdminTable(){
+  const tbody  = document.getElementById('adminTableBody');
+  const empty  = document.getElementById('adminEmpty');
+  const count  = document.getElementById('adminCount');
+  // Show skeleton
+  empty.classList.add('hidden');
+  tbody.innerHTML = skeletonTableRows(7, 5);
+  count.textContent = 'กำลังโหลดข้อมูล...';
+  try {
+    const st = document.getElementById('filterStatus').value;
+    const dp = document.getElementById('filterDept').value;
+    const dt = document.getElementById('filterDate').value;
+    const resp = await apiGet({ action:'getRequests', status:st, dept:dp, date:dt });
+    const data = resp.status === 200 ? resp.data : [];
+    _cachedRequests = data; // เก็บ cache ไว้ใช้กับ openUpdateModal + exportCSV
+    count.textContent = `แสดง ${data.length} รายการ`;
+    if(data.length === 0){ tbody.innerHTML=''; empty.classList.remove('hidden'); return; }
+    tbody.innerHTML = data.map(r=>`
+      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+        <td class="px-4 py-3 font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold">${r.TicketID}</td>
+        <td class="px-4 py-3"><p class="font-medium text-gray-800 dark:text-gray-100 text-sm">${r.SubmitterName}</p><p class="text-xs text-gray-400">${r.Department}</p></td>
+        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">${r.EquipmentType}</td>
+        <td class="px-4 py-3 text-sm">${urgencyIcons[r.Urgency]||''} ${r.Urgency}</td>
+        <td class="px-4 py-3"><span class="badge ${statusColors[r.Status]||''}">${statusIcons[r.Status]||''} ${r.Status}</span></td>
+        <td class="px-4 py-3 text-xs text-gray-400">${r.Timestamp}</td>
+        <td class="px-4 py-3 text-center"><button onclick="openUpdateModal('${r.TicketID}')" class="btn-ghost text-xs px-3 py-1.5">✏️ อัปเดต</button></td>
+      </tr>`).join('');
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-red-400 text-sm">โหลดข้อมูลไม่สำเร็จ: ${err.message}</td></tr>`;
+  }
+}
+function openUpdateModal(ticketId){
+  currentEditTicket = ticketId;
+  const req = _cachedRequests.find(r => r.TicketID === ticketId);
+  document.getElementById('updateTicketLabel').textContent = ticketId;
+  document.getElementById('updateStatus').value = req ? req.Status : 'รอดำเนินการ';
+  document.getElementById('updateBy').value     = req ? (req.UpdatedBy||'') : '';
+  document.getElementById('updateNote').value   = req ? (req.TechnicianNote||'') : '';
+  document.getElementById('modalUpdate').classList.remove('hidden');
+}
+async function saveUpdate(){
+  const newStatus = document.getElementById('updateStatus').value;
+  const by        = document.getElementById('updateBy').value.trim() || 'Admin';
+  const note      = document.getElementById('updateNote').value.trim();
+  const saveBtn   = document.querySelector('#modalUpdate .btn-primary');
+  saveBtn.disabled = true; saveBtn.textContent = '⏳ กำลังบันทึก...';
+  try {
+    const resp = await apiPost({ action:'updateStatus', ticketId:currentEditTicket,
+      newStatus, changedBy:by, remark:note, passphrase:ADMIN_PASS });
+    if(resp.status === 200){
+      closeModal('modalUpdate');
+      renderAdminTable();
+    } else { alert('เกิดข้อผิดพลาด: ' + (resp.error || 'ไม่ทราบสาเหตุ')); }
+  } catch(err) { alert('ไม่สามารถเชื่อมต่อ API: ' + err.message); }
+  finally { saveBtn.disabled = false; saveBtn.textContent = 'บันทึก'; }
+}
+
+// ═══════════════════════════════════
+//  FEATURE 4 : DASHBOARD (async → GET API + skeleton KPI)
+// ═══════════════════════════════════
+function getDateRange(){
+  const range=document.getElementById('dashRange').value;
+  const now=new Date();
+  document.getElementById('customRange').classList.toggle('hidden',range!=='custom');
+  if(range==='all')return{from:null,to:null};
+  if(range==='custom'){
+    return{from:document.getElementById('dateFrom').value||null,to:document.getElementById('dateTo').value||null};
+  }
+  const from=new Date(now);
+  if(range==='month'){from.setDate(1);}
+  else if(range==='quarter'){from.setMonth(Math.floor(now.getMonth()/3)*3,1);}
+  from.setHours(0,0,0,0);
+  return{from:from.toISOString().slice(0,10),to:null};
+}
+async function renderDashboard(){
+  const {from, to} = getDateRange();
+  // Skeleton KPI cards
+  ['kpi_total','kpi_pending','kpi_ongoing','kpi_done'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el){ el.innerHTML = '<div class="skeleton h-8 w-10 inline-block"></div>'; }
+  });
+  document.getElementById('chartDept').innerHTML  = skeletonChart(5);
+  document.getElementById('chartEquip').innerHTML = skeletonChart(5);
+  try {
+    const resp = await apiGet({ action:'getDashboard', from, to });
+    if(resp.status !== 200) throw new Error(resp.error || 'API error');
+    const d = resp.data;
+    document.getElementById('kpi_total').textContent   = d.total   || 0;
+    document.getElementById('kpi_pending').textContent = d.pending || 0;
+    document.getElementById('kpi_ongoing').textContent = d.ongoing || 0;
+    document.getElementById('kpi_done').textContent    = d.done    || 0;
+    renderBarChart('chartDept',  Object.entries(d.byDept  ||{}).sort((a,b)=>b[1]-a[1]), '#6366F1');
+    renderBarChart('chartEquip', Object.entries(d.byEquip ||{}).sort((a,b)=>b[1]-a[1]), '#10B981');
+  } catch(err) {
+    ['kpi_total','kpi_pending','kpi_ongoing','kpi_done'].forEach(id=>{
+      const el = document.getElementById(id); if(el) el.textContent = '—';
+    });
+    document.getElementById('chartDept').innerHTML  = `<p class="text-sm text-red-400 m-auto">${err.message}</p>`;
+    document.getElementById('chartEquip').innerHTML = '';
+  }
+}
+function groupBy(data,key){
+  const m={};
+  data.forEach(r=>{m[r[key]]=(m[r[key]]||0)+1;});
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function renderBarChart(elId, entries, color){
+  const el = document.getElementById(elId);
+  if(!entries.length){
+    el.innerHTML = '<p class="text-sm m-auto" style="color:var(--muted)">ไม่มีข้อมูล</p>';
+    return;
+  }
+  const max = Math.max(...entries.map(e => e[1]));
+  el.innerHTML = entries.map(([label, count]) => `
+    <div class="flex flex-col items-center gap-1.5" style="width:52px;flex-shrink:0">
+      <span class="text-xs font-bold" style="color:var(--text)">${count}</span>
+      <div class="w-full rounded-lg cursor-default"
+           title="${label}: ${count}"
+           style="height:${Math.max(12, Math.round((count/max)*128))}px;background:${color};opacity:.85;transition:opacity .2s;border-radius:6px 6px 3px 3px"
+           onmouseover="this.style.opacity=1" onmouseout="this.style.opacity='.85'"></div>
+      <span class="text-xs text-center w-full truncate" style="color:var(--muted);max-width:52px" title="${label}">${label}</span>
+    </div>`).join('');
+}
+async function exportCSV(){
+  const btn = document.querySelector('#tab-dashboard .btn-primary');
+  const orig = btn ? btn.innerHTML : '';
+  if(btn){ btn.disabled=true; btn.textContent='⏳ กำลังดึงข้อมูล...'; }
+  try {
+    const resp = await apiGet({ action:'getRequests' });
+    const rows = resp.status === 200 ? resp.data : [];
+    const headers = ['TicketID','Timestamp','SubmitterName','Department','Email','EquipmentType','ProblemDetail','Urgency','Status','TechnicianNote','UpdatedAt','UpdatedBy'];
+    const csvRows = rows.map(r=>headers.map(h=>`"${(r[h]||'').toString().replace(/"/g,'""')}"`).join(','));
+    const csv = '﻿' + [headers.join(','),...csvRows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download = `RepairRequests_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  } catch(err){ alert('Export ไม่สำเร็จ: ' + err.message); }
+  finally { if(btn){ btn.disabled=false; btn.innerHTML=orig; } }
+}
+
+// ═══════════════════════════════════
+//  MODALS + INIT
+// ═══════════════════════════════════
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeModal('modalSuccess');closeModal('modalUpdate');}});
+
+// Init on load
+document.addEventListener('DOMContentLoaded',()=>{
+  initTheme();
+  initDropdowns();
+});
+</script>
+</body>
+</html>
